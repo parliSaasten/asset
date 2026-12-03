@@ -1,0 +1,446 @@
+
+/* User Access Editor — AssetFlow */
+
+.editButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border: 1px solid #dbe3ef;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #26374f;
+  font-size: 13px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.editButton:hover:not(:disabled) {
+  border-color: #5369f8;
+  background: #eef2ff;
+  color: #4059ed;
+}
+
+.editButton:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.dialog {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: min(520px, calc(100vw - 32px));
+  max-width: 520px;
+  max-height: calc(100dvh - 40px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  background: #ffffff;
+  color: #0e1b35;
+  box-shadow:
+    0 30px 90px rgba(15, 23, 42, 0.25),
+    0 8px 24px rgba(15, 23, 42, 0.12);
+  overflow-x: hidden;
+  overflow-y: auto;
+  font-family: inherit;
+}
+
+.dialog::backdrop {
+  background: rgba(10, 20, 42, 0.65);
+  backdrop-filter: blur(5px);
+}
+
+.content {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 30px;
+}
+
+.topBar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.headerIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  flex-shrink: 0;
+  border-radius: 18px;
+  background: #edf0ff;
+  color: #4560f4;
+}
+
+.closeButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #71809b;
+  cursor: pointer;
+}
+
+.closeButton:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.heading {
+  margin-top: 22px;
+}
+
+.eyebrow {
+  display: block;
+  margin-bottom: 9px;
+  color: #465ff4;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.heading h2 {
+  margin: 0;
+  color: #0e1b35;
+  font-size: 25px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.6px;
+}
+
+.heading p {
+  margin: 10px 0 0;
+  color: #6a7890;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.userCard {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+  margin-top: 24px;
+  padding: 15px;
+  border: 1px solid #e3e9f3;
+  border-radius: 15px;
+  background: #f7f9fd;
+}
+
+.avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  border-radius: 13px;
+  background: linear-gradient(
+    135deg,
+    #3465f8,
+    #6552eb
+  );
+  color: #ffffff;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.userInfo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.userInfo span {
+  color: #728199;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+}
+
+.userInfo strong {
+  color: #14213a;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.userInfo small {
+  color: #62718c;
+  font-size: 12px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-top: 24px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 8px;
+}
+
+.field label {
+  color: #1e2b43;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.select {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  padding: 0 13px;
+  border: 1px solid #dce4f0;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #15223b;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  outline: none;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.select:focus {
+  border-color: #5166f5;
+  box-shadow: 0 0 0 3px rgba(81, 102, 245, 0.12);
+}
+
+.field small {
+  color: #7b89a0;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.reviewBox {
+  min-width: 0;
+  padding: 17px;
+  border: 1px solid #cfd8ff;
+  border-radius: 14px;
+  background: #f1f4ff;
+}
+
+.reviewHeading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #3a50bd;
+  font-size: 14px;
+}
+
+.reviewBox p {
+  margin: 9px 0 15px;
+  color: #586a8c;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.reviewRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 10px 0;
+  border-top: 1px solid #dce3fb;
+}
+
+.reviewRow span {
+  flex-shrink: 0;
+  color: #667797;
+  font-size: 12px;
+}
+
+.reviewRow strong {
+  min-width: 0;
+  color: #172647;
+  font-size: 12px;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.cancelButton,
+.reviewButton,
+.saveButton {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 46px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.cancelButton {
+  border: 1px solid #d6dfeb;
+  background: #ffffff;
+  color: #34445f;
+}
+
+.cancelButton:hover {
+  background: #f6f8fc;
+}
+
+.reviewButton,
+.saveButton {
+  border: 1px solid transparent;
+  background: linear-gradient(
+    110deg,
+    #3968f6,
+    #6052ec
+  );
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(74, 92, 231, 0.2);
+}
+
+.reviewButton:hover,
+.saveButton:hover:not(:disabled) {
+  filter: brightness(1.07);
+}
+
+.saveButton:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+@media (max-width: 600px) {
+  .dialog {
+    width: calc(100vw - 24px);
+    max-height: calc(100dvh - 24px);
+    border-radius: 20px;
+  }
+
+  .content {
+    padding: 23px 20px;
+  }
+
+  .heading h2 {
+    font-size: 22px;
+  }
+
+  .actions {
+    gap: 9px;
+  }
+}
+
+/* Final UI polishing */
+
+.dialog {
+  max-height: calc(100dvh - 32px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+.content {
+  padding: 24px 28px;
+  min-width: 0;
+}
+
+.heading {
+  margin-top: 14px;
+}
+
+.heading p {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+
+.userCard {
+  margin-top: 18px;
+}
+
+.form {
+  margin-top: 18px;
+  gap: 14px;
+}
+
+.field {
+  gap: 6px;
+}
+
+.actions {
+  margin-top: 4px;
+}
+
+@media (max-width: 600px) {
+  .content {
+    padding: 22px 18px;
+  }
+}
+
+
+/* ======================================
+   ASSETFLOW - MODAL SCROLLBAR FINAL FIX
+   ====================================== */
+
+.dialog {
+  overflow-x: hidden;
+  overflow-y: auto;
+
+  /* Firefox */
+  scrollbar-width: none;
+
+  /* Legacy Microsoft browsers */
+  -ms-overflow-style: none;
+
+  /* Tetap responsif */
+  max-height: calc(100dvh - 32px);
+}
+
+/* Chrome, Edge, Safari */
+.dialog::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* Pastikan konten tidak melebar */
+.content {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}

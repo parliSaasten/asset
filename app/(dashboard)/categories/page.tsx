@@ -1,0 +1,15 @@
+import {Tags,Plus,Pencil,Trash2} from "lucide-react";
+import {createCategoryAction,updateCategoryAction,deleteCategoryAction} from "@/app/actions";
+import {getAssets,getCategories} from "@/lib/data";
+import {requireManager} from "@/lib/auth";
+import {ConfirmSubmit} from "@/components/confirm-submit";
+export default async function CategoriesPage({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}){
+ await requireManager();const params=await searchParams;const [categories,assets]=await Promise.all([getCategories(),getAssets()]);
+ return <>
+  {params.created&&<div className="banner success" role="status">Kategori berhasil ditambahkan.</div>}{params.updated&&<div className="banner success" role="status">Kategori berhasil diperbarui.</div>}{params.deleted&&<div className="banner success" role="status">Kategori tidak terpakai berhasil dihapus.</div>}{params.demoMutation&&<div className="banner info">Preview mode: perubahan tidak disimpan.</div>}
+  {params.error&&<div className="banner warning" role="alert">{params.error==="duplicate"?"Nama kategori sudah digunakan.":params.error==="in-use"?"Kategori masih digunakan pada aset atau permintaan. Ubah kategorinya dahulu sebelum menghapus.":"Kategori tidak ditemukan."}</div>}
+  <div className="page-heading"><div><span className="eyebrow">MASTER DATA</span><h1>Kategori Aset</h1><p>Kelola klasifikasi perangkat untuk pencarian dan laporan.</p></div></div>
+  <div className="internal-layout"><section className="panel internal-panel"><h3>Daftar kategori</h3><p>{categories.length} kategori tersedia</p><div className="internal-list">{categories.map(c=><div key={c.id} className="internal-list-row uat-category-row"><div><b>{c.name}</b><small>{assets.filter(a=>a.category_id===c.id).length} aset</small><details className="uat-master-edit"><summary><Pencil size={14}/> Edit kategori</summary><form action={updateCategoryAction} className="compact-form"><input type="hidden" name="id" value={c.id}/><label>Nama kategori<input name="name" defaultValue={c.name} required minLength={2} maxLength={80}/></label><button className="button button-primary">Simpan perubahan</button></form></details></div><form action={deleteCategoryAction}><input type="hidden" name="id" value={c.id}/><ConfirmSubmit className="button button-secondary danger-outline" message={`Hapus kategori ${c.name}? Hanya diperbolehkan jika tidak ada aset/permintaan yang menggunakannya.`}><Trash2 size={14}/> Hapus</ConfirmSubmit></form></div>)}{!categories.length&&<div className="internal-empty">Belum ada kategori.</div>}</div></section>
+  <aside className="panel internal-panel"><h3><Tags size={17} style={{verticalAlign:"middle",marginRight:8}}/>Tambah kategori</h3><p>Contoh: Laptop, Monitor, Perangkat Jaringan, dan Peripheral.</p><form action={createCategoryAction} className="compact-form"><label>Nama kategori<input name="name" required minLength={2} maxLength={80} placeholder="Laptop"/></label><button className="button button-primary"><Plus size={16}/> Tambah kategori</button></form></aside></div>
+ </>;
+}
