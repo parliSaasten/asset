@@ -57,8 +57,14 @@ export default async function AssetDetailPage({ params, searchParams }: { params
   const canEdit = canManage(profile.role);
   const warrantyDays = daysUntil(asset.warranty_until);
   const warrantyState = warrantyDays == null ? "Not recorded" : warrantyDays < 0 ? "Expired" : warrantyDays < 90 ? `${warrantyDays} days left` : "Protected";
-  const base = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
-  const qrValue = `${base}/assets/${asset.id}`;
+  
+  const baseUrl = "https://asset.saasten.co.id";
+
+  const value = new URL(
+    `/assets/${asset.id}`,
+    baseUrl
+  ).toString();
+
   const monogram = (asset.category_name ?? asset.name).split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase();
 
   return <>
@@ -153,7 +159,9 @@ export default async function AssetDetailPage({ params, searchParams }: { params
       <aside className="asset-detail-aside">
         <article className="panel qr-premium-card">
           <div className="qr-card-head"><span>Digital asset label</span><Link href={`/assets/${id}/qr`}>Print</Link></div>
-          <AssetQr value={qrValue} label={asset.asset_tag} size={132} />
+          
+          <AssetQr value={value} label={asset.asset_tag} size={132} />
+
           <p>Scan to open this asset record securely.</p>
         </article>
 
