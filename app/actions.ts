@@ -37,13 +37,11 @@ export async function requestPasswordResetAction(
   const supabase = await createClient();
 
   const appUrl = (
-    process.env.NEXT_PUBLIC_APP_URL ??
-    "http://localhost:3000"
-  ).replace(/\/$/, "");
+  process.env.NEXT_PUBLIC_APP_URL ??
+  "http://localhost:3000"
+).replace(/\/$/, "");
 
-  const redirectTo =
-    `${appUrl}/auth/callback` +
-    "?next=/auth/update-password";
+  const redirectTo = `${appUrl}/auth/callback`;
 
   const { error } =
     await supabase.auth.resetPasswordForEmail(
