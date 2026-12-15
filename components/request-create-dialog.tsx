@@ -2,6 +2,7 @@
 "use client";
 
 import {
+  useEffect,
   useRef,
   type ReactNode,
 } from "react";
@@ -21,6 +22,21 @@ export function RequestCreateDialog({
   children,
 }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    function handleComplete() {
+      if (dialogRef.current?.open) {
+        dialogRef.current.close();
+        const form = document.getElementById(
+          "assetflow-new-request-form"
+        ) as HTMLFormElement | null;
+        form?.reset();
+      }
+    }
+    window.addEventListener("assetflow:action-complete", handleComplete);
+    return () =>
+      window.removeEventListener("assetflow:action-complete", handleComplete);
+  }, []);
 
   function openDialog() {
     dialogRef.current?.showModal();

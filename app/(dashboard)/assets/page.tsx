@@ -24,7 +24,7 @@ export default async function AssetsPage({ searchParams }: { searchParams: Promi
         </div>
         <div className="heading-actions">
           <Link href="/assets/import" className="button button-secondary desktop-action"><Upload size={16} /> Import</Link>
-          <a href="/api/export/assets" className="button button-secondary desktop-action"><Download size={16} /> Export</a>
+          <a href="/api/export/assets" data-action-toast="Mengunduh file CSV inventaris aset..." data-action-toast-title="Export Data" data-action-toast-type="info" className="button button-secondary desktop-action"><Download size={16} /> Export</a>
           <Link href="/assets/new" className="button button-primary"><Plus size={17} /> Tambah asset</Link>
         </div>
       </div>

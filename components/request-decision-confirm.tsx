@@ -14,6 +14,7 @@ import {
   X,
   MessageSquareText,
 } from "lucide-react";
+import { useActionToast } from "@/components/action-toast";
 
 type Props = {
   decision: "approve" | "reject";
@@ -32,6 +33,7 @@ export function RequestDecisionConfirm({
   disabled,
   children,
 }: Props) {
+  const { notify } = useActionToast();
   const dialogRef =
     useRef<HTMLDialogElement>(null);
 
@@ -76,18 +78,26 @@ export function RequestDecisionConfirm({
       const cleanReason = reason.trim();
 
       if (cleanReason.length < 10) {
-        setErrorMessage(
-          "Alasan penolakan wajib minimal 10 karakter."
-        );
+        const msg = "Alasan penolakan wajib minimal 10 karakter.";
+        setErrorMessage(msg);
+        notify({
+          type: "warning",
+          title: "Alasan Belum Lengkap",
+          message: msg,
+        });
 
         reasonRef.current?.focus();
         return;
       }
 
       if (cleanReason.length > 1000) {
-        setErrorMessage(
-          "Alasan penolakan maksimal 1000 karakter."
-        );
+        const msg = "Alasan penolakan maksimal 1000 karakter.";
+        setErrorMessage(msg);
+        notify({
+          type: "warning",
+          title: "Alasan Terlalu Panjang",
+          message: msg,
+        });
 
         reasonRef.current?.focus();
         return;
