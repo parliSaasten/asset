@@ -20,7 +20,29 @@ export async function loginAction(_:AuthState,formData:FormData):Promise<AuthSta
 export async function logoutAction(){if(isDemoMode()){const store=await cookies();store.delete("assetflow-demo-session");}else{const s=await createClient();await s.auth.signOut();}redirect("/login");}
 
 export async function signupAction(formData:FormData){if(isDemoMode()||process.env.ASSETFLOW_ALLOW_SELF_SIGNUP!=="true")redirect("/login");const d=z.object({full_name:z.string().min(2),email:z.string().email(),password:z.string().min(10).regex(/[A-Z]/).regex(/[a-z]/).regex(/[0-9]/)}).parse(Object.fromEntries(formData));const s=await createClient();const appUrl=process.env.NEXT_PUBLIC_APP_URL??"http://localhost:3000";const {error}=await s.auth.signUp({email:d.email,password:d.password,options:{data:{full_name:d.full_name},emailRedirectTo:`${appUrl}/auth/callback?next=/onboarding`}});if(error)throw error;redirect("/login?checkEmail=1");}
-export async function requestPasswordResetAction(formData:FormData){if(isDemoMode())redirect("/login");const email=z.string().email().parse(formData.get("email"));const s=await createClient();const appUrl=process.env.NEXT_PUBLIC_APP_URL??"http://localhost:3000";await s.auth.resetPasswordForEmail(email,{redirectTo:`${appUrl}/auth/callback?next=/auth/update-password`});redirect("/login?resetSent=1");}
+export async function requestPasswordResetAction(
+  formData: FormData
+) {
+  if (isDemoMode()) redirect("/login");
+
+  const email = z.string().email().parse(formData.get("email"));
+  const supabase = await createClient();
+
+  const appUrl = (
+    process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"
+  ).replace(/\/+$/, "");
+
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${appUrl}/auth/callback`,
+  });
+
+  if (error) {
+    console.error("[AssetFlow] Password recovery:", error.message);
+    redirect("/forgot-password?error=send-failed");
+  }
+
+  redirect("/login?resetSent=1");
+}
 export async function updatePasswordAction(formData:FormData){if(isDemoMode())redirect("/login");const password=z.string().min(10).regex(/[A-Z]/).regex(/[a-z]/).regex(/[0-9]/).parse(formData.get("password"));const s=await createClient();const {error}=await s.auth.updateUser({password});if(error)throw error;redirect("/dashboard?passwordUpdated=1");}
 
 export async function createOrganizationAction(formData:FormData){const p=await requireProfile();if(isDemoMode())redirect("/dashboard");if(p.organization_id)redirect("/dashboard");const data=z.object({name:z.string().min(2).max(100),slug:z.string().min(2).max(48).optional()}).parse(Object.fromEntries(formData));const s=await createClient();const slug=slugify(data.slug||data.name);const {error}=await s.rpc("bootstrap_organization",{p_name:data.name,p_slug:slug});if(error)throw error;redirect("/dashboard");}
