@@ -21,6 +21,7 @@ export async function logoutAction(){if(isDemoMode()){const store=await cookies(
 
 export async function signupAction(formData:FormData){if(isDemoMode()||process.env.ASSETFLOW_ALLOW_SELF_SIGNUP!=="true")redirect("/login");const parsed=z.object({full_name:z.string().min(2),email:z.string().email(),password:z.string().min(10).regex(/[A-Z]/).regex(/[a-z]/).regex(/[0-9]/)}).safeParse(Object.fromEntries(formData));if(!parsed.success)redirect("/signup?error=signup-failed");const d=parsed.data;const s=await createClient();const appUrl=process.env.NEXT_PUBLIC_APP_URL??"http://localhost:3000";const {error}=await s.auth.signUp({email:d.email,password:d.password,options:{data:{full_name:d.full_name},emailRedirectTo:`${appUrl}/auth/callback?next=/onboarding`}});if(error){console.error("Signup failed:",error.message);redirect("/signup?error=signup-failed");}redirect("/login?checkEmail=1");}
 
+
 export async function requestPasswordResetAction(
   formData: FormData
 ) {
@@ -37,17 +38,16 @@ export async function requestPasswordResetAction(
   const supabase = await createClient();
 
   const appUrl = (
-  process.env.NEXT_PUBLIC_APP_URL ??
-  "http://localhost:3000"
-).replace(/\/$/, "");
+    process.env.NEXT_PUBLIC_APP_URL ??
+    "http://localhost:3000"
+  ).replace(/\/+$/, "");
 
-  const redirectTo = `${appUrl}/auth/callback`;
-
-  const { error } =
-    await supabase.auth.resetPasswordForEmail(
-      parsed.data,
-      { redirectTo }
-    );
+  const { error } = await supabase.auth.resetPasswordForEmail(
+    parsed.data,
+    {
+      redirectTo: `${appUrl}/auth/callback`,
+    }
+  );
 
   if (error) {
     console.error(
@@ -60,6 +60,7 @@ export async function requestPasswordResetAction(
 
   redirect("/login?resetSent=1");
 }
+
 
 export async function updatePasswordAction(
   formData: FormData
