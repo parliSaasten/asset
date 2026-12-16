@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { loginAction, type AuthState } from "@/app/actions";
+import { useActionToast } from "@/components/action-toast";
 import { ArrowRight, LockKeyhole, Mail } from "lucide-react";
 import { motion } from "motion/react";
 
@@ -9,6 +10,18 @@ const initialState: AuthState = {};
 
 export function LoginForm({ demo }: { demo: boolean }) {
   const [state, action, pending] = useActionState(loginAction, initialState);
+  const { notify } = useActionToast();
+
+  useEffect(() => {
+    if (state.error) {
+      notify({
+        type: "error",
+        title: "Gagal Masuk",
+        message: state.error,
+      });
+    }
+  }, [state, notify]);
+
   return (
     <form action={action} className="auth-form">
       {demo && (

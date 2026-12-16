@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import {
   Check,
@@ -105,6 +105,18 @@ export function UserAccessEditor({
     dialogRef.current?.close();
     setReview(false);
   }
+
+  useEffect(() => {
+    function handleComplete() {
+      if (dialogRef.current?.open) {
+        dialogRef.current.close();
+        setReview(false);
+      }
+    }
+    window.addEventListener("assetflow:action-complete", handleComplete);
+    return () =>
+      window.removeEventListener("assetflow:action-complete", handleComplete);
+  }, []);
 
   return (
     <>

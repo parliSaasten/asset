@@ -20,11 +20,6 @@ import {
 } from "lucide-react";
 
 import {
-  useRouter,
-  useSearchParams,
-} from "next/navigation";
-
-import {
   createEmployeeAction,
   updateEmployeeAction,
   archiveEmployeesAction,
@@ -47,9 +42,6 @@ export function EmployeeDirectory({
 }: {
   employees: EmployeeRow[];
 }) {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const notificationQuery = searchParams.toString();
   const [search, setSearch] = useState("");
   const [dept, setDept] = useState("all");
   const [status, setStatus] = useState("all");
@@ -62,78 +54,28 @@ export function EmployeeDirectory({
   const [nextStatus, setNextStatus] =
     useState<EmployeeStatus>("true");
 
-  const [notice, setNotice] = useState<{
-    type: "success" | "error";
-    text: string;
-  } | null>(null);
+  useEffect(() => {
+    setMounted(true);
 
-
-useEffect(() => {
-  setMounted(true);
-
-  const params = new URLSearchParams(notificationQuery);
-
-  const result = params.get("employeeStatus");
-  const statusError = params.get("statusError");
-  const error = params.get("error");
-
-  const updated = params.get("updated");
-  const created = params.get("created");
-  const archived = params.get("archived");
-
-  let message = "";
-  let type: "success" | "error" = "success";
-
-  if (result === "activated") {
-    message = "Karyawan berhasil diaktifkan kembali.";
-  } else if (result === "deactivated") {
-    message = "Karyawan berhasil dinonaktifkan.";
-  } else if (statusError || error) {
-    type = "error";
-
-    if (error === "archive-blocked") {
-      message = "Karyawan tidak dapat dinonaktifkan.";
-    } else {
-      message = "Terjadi kesalahan. Silakan coba kembali.";
+    function handleActionComplete(event: Event) {
+      const custom = event as CustomEvent<{ hasError?: boolean }>;
+      if (!custom.detail?.hasError) {
+        setDialog(null);
+        setSelected([]);
+      }
     }
-  } else if (updated === "1") {
-    message = "Data karyawan berhasil diperbarui.";
-  } else if (created === "1") {
-    message = "Karyawan berhasil ditambahkan.";
-  } else if (archived) {
-    message = "Karyawan berhasil dinonaktifkan.";
-  }
 
-  if (!message) {
-    setNotice(null);
-    return;
-  }
-
-  setNotice({ type, text: message });
-
-  const timeout = window.setTimeout(() => {
-    setNotice(null);
-
-    const url = new URL(window.location.href);
-
-    [
-      "employeeStatus",
-      "statusError",
-      "error",
-      "updated",
-      "created",
-      "archived",
-      "photoFailed",
-    ].forEach((key) => url.searchParams.delete(key));
-
-    router.replace(
-      url.pathname + url.search + url.hash,
-      { scroll: false }
+    window.addEventListener(
+      "assetflow:action-complete",
+      handleActionComplete
     );
-  }, type === "error" ? 6000 : 4000);
-
-  return () => window.clearTimeout(timeout);
-}, [notificationQuery, router]);
+    return () => {
+      window.removeEventListener(
+        "assetflow:action-complete",
+        handleActionComplete
+      );
+    };
+  }, []);
 
 
   useEffect(() => {
@@ -262,67 +204,6 @@ useEffect(() => {
 
   return (
     <div className="employees-workspace">
-      
-{notice && (
-  <div
-    role={notice.type === "error" ? "alert" : "status"}
-    style={{
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "space-between",
-      gap: 12,
-      padding: "13px 16px",
-      marginBottom: 20,
-      borderRadius: 12,
-      border: notice.type === "success"
-        ? "1px solid rgba(16,185,129,.3)"
-        : "1px solid rgba(239,68,68,.3)",
-      background: notice.type === "success"
-        ? "rgba(16,185,129,.12)"
-        : "rgba(239,68,68,.12)",
-      color: notice.type === "success"
-        ? "#34d399"
-        : "#f87171",
-    }}
-  >
-    <span>{notice.text}</span>
-
-    <button
-      type="button"
-      aria-label="Tutup notifikasi"
-      onClick={() => {
-        setNotice(null);
-
-        const url = new URL(window.location.href);
-
-        [
-          "employeeStatus",
-          "statusError",
-          "error",
-          "updated",
-          "created",
-          "archived",
-          "photoFailed",
-        ].forEach((key) => url.searchParams.delete(key));
-
-        router.replace(
-          url.pathname + url.search + url.hash,
-          { scroll: false }
-        );
-      }}
-      style={{
-        background: "transparent",
-        border: "none",
-        color: "inherit",
-        cursor: "pointer",
-      }}
-    >
-      <X size={17} />
-    </button>
-  </div>
-)}
-
-
       {/* SUMMARY */}
       <div className="employee-summary-grid">
         <div className="employee-summary-card">

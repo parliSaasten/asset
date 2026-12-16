@@ -2,26 +2,33 @@
 import { requireManager } from "@/lib/auth";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Printer } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { getAsset } from "@/lib/data";
 import { AssetQr } from "@/components/asset-qr";
+import { PrintDocumentButton } from "@/components/print-document-button";
 
 export default async function AssetQrPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
+  // Halaman untuk mencetak label tetap
+  // hanya dapat diakses oleh Manager/Admin.
   await requireManager();
 
   const { id } = await params;
+
   const asset = await getAsset(id);
 
   if (!asset) {
     notFound();
   }
 
-  // Gunakan URL dari environment Production.
-  // Jangan fallback ke localhost.
+  // ============================================
+  // QR CODE URL CONFIGURATION
+  // ============================================
+
+  // Gunakan domain dari environment aplikasi.
   const appUrl = process.env.NEXT_PUBLIC_APP_URL?.trim();
 
   if (!appUrl) {
@@ -30,14 +37,20 @@ export default async function AssetQrPage({
     );
   }
 
-  // Normalisasi URL agar tidak menghasilkan double slash.
+  // Normalisasi domain agar tidak terjadi
+  // double slash pada URL QR.
   const origin = new URL(appUrl).origin;
 
-  // QR akan membuka halaman detail aset.
+  // Arahkan QR ke Public Asset Scanner.
+  // Halaman ini dapat dibuka tanpa login.
   const value = new URL(
-    `/assets/${asset.id}`,
+    `/scan/${asset.id}`,
     origin
   ).toString();
+
+  // ============================================
+  // RENDER QR LABEL
+  // ============================================
 
   return (
     <>
@@ -51,20 +64,28 @@ export default async function AssetQrPage({
             Asset detail
           </Link>
 
-          <span className="eyebrow">Asset label</span>
+          <span className="eyebrow">
+            Asset label
+          </span>
+
           <h1>QR Label</h1>
-          <p>Print dan tempelkan label ini pada asset.</p>
+
+          <p>
+            Print dan tempelkan label ini pada asset.
+          </p>
         </div>
 
-        <button className="button button-secondary print-hint">
-          <Printer size={16} />
-          Ctrl+P / Print
-        </button>
+        <PrintDocumentButton
+          label="Ctrl+P / Print"
+          className="button button-secondary print-hint no-print"
+        />
       </div>
 
       <div className="label-sheet">
         <div className="asset-label">
-          <div className="label-brand">AssetFlow</div>
+          <div className="label-brand">
+            AssetFlow
+          </div>
 
           <AssetQr
             value={value}
@@ -72,8 +93,33 @@ export default async function AssetQrPage({
           />
 
           <h2>{asset.name}</h2>
-          <p>{asset.serial_number ?? "No serial"}</p>
+
+          <p>
+            {asset.serial_number ?? "No serial"}
+          </p>
         </div>
+      </div>
+
+      {/* =====================================
+          QR DESTINATION VERIFICATION
+          Ditampilkan di layar,
+          tidak ikut dicetak.
+          ===================================== */}
+
+      <div
+        className="no-print"
+        style={{
+          textAlign: "center",
+          marginTop: 20,
+          padding: 12,
+          overflowWrap: "anywhere",
+        }}
+      >
+        <strong>
+          URL tujuan QR:
+        </strong>
+
+        <p>{value}</p>
       </div>
     </>
   );

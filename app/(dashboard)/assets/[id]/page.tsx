@@ -58,11 +58,12 @@ export default async function AssetDetailPage({ params, searchParams }: { params
   const warrantyDays = daysUntil(asset.warranty_until);
   const warrantyState = warrantyDays == null ? "Not recorded" : warrantyDays < 0 ? "Expired" : warrantyDays < 90 ? `${warrantyDays} days left` : "Protected";
   
-  const baseUrl = "https://asset.saasten.co.id";
-
+  const baseUrl =
+    process.env.NEXT_PUBLIC_APP_URL?.trim() ||
+    "https://asset.saasten.co.id";
   const value = new URL(
-    `/assets/${asset.id}`,
-    baseUrl
+    `/scan/${asset.id}`,
+    new URL(baseUrl).origin
   ).toString();
 
   const monogram = (asset.category_name ?? asset.name).split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase();
